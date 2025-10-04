@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SparkTasks</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" data-theme="dark">
+    
+    <!-- Header -->
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo"></div>
+         SparkTasks
+        </div>
+        <div class="search">
+          <input id="search" type="text" placeholder="Buscar tareas por texto o #tag… (⌘/Ctrl + K)">
+        </div>
+        <div class="pill">Arrastrá tarjetas entre columnas</div>
+        <button class="icon-btn" id="themeToggle">🌗</button>
+        <button class="btn" id="newTaskBtn">Nueva tarea</button>
+      </div>
+    </header>
+
+    <!-- Layout -->
+    <div class="layout">
+      
+      <!-- Aside -->
+      <aside>
+        <div class="aside-section">
+          <div class="aside-title">Filtros rápidos</div>
+          <div class="filters" id="quickFilters">
+            <div class="chip" data-filter="today">Vence hoy</div>
+            <div class="chip" data-filter="overdue">Atrasadas</div>
+            <div class="chip" data-filter="high">Alta prioridad</div>
+            <div class="chip" data-filter="none" data-active="true">Ninguno</div>
+          </div>
+        </div>
+
+        <div class="aside-section">
+          <div class="aside-title">Consejos</div>
+          <div class="tips">
+            • <span class="kbd">N</span> nueva tarea <br>
+            • <span class="kbd">⌘/Ctrl + K</span> buscar <br>
+            • Doble click en una tarjeta para editar
+          </div>
+        </div>
+
+        <div class="aside-section switch">
+          <input type="checkbox" id="themeSwitch">
+          <label for="themeSwitch">Modo claro</label>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main>
+        <div class="board-header">
+          <div class="group">
+            <h2 class="h2">Tablero</h2>
+            <span id="statusCount"></span>
+          </div>
+          <div class="group">
+            <button class="btn ghost" id="exportBtn">Exportar</button>
+            <button class="btn ghost" id="importBtn">Importar</button>
+            <input type="file" id="importFile" style="display:none" accept="application/json">
+          </div>
+        </div>
+
+        <div class="board">
+          <!-- Columnas -->
+          <div class="column" data-status="todo">
+            <div class="column-header">
+              <span>Por hacer</span>
+              <span id="count-todo">0</span>
+            </div>
+            <div class="task-list" id="list-todo"></div>
+          </div>
+
+          <div class="column" data-status="doing">
+            <div class="column-header">
+              <span>En progreso</span>
+              <span id="count-doing">0</span>
+            </div>
+            <div class="task-list" id="list-doing"></div>
+          </div>
+
+          <div class="column" data-status="done">
+            <div class="column-header">
+              <span>Hecho</span>
+              <span id="count-done">0</span>
+            </div>
+            <div class="task-list" id="list-done"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Template para tarjetas -->
+  <template id="taskTemplate">
+    <div class="task" draggable="true">
+      <h4></h4>
+      <p class="desc" style="display:none"></p>
+      <div class="meta"></div>
+      <div class="task-actions">
+        <button class="icon-btn" data-action="edit">✏️</button>
+        <button class="icon-btn" data-action="delete">🗑️</button>
+      </div>
+      <div class="drop-indicator"></div>
+    </div>
+  </template>
+
+  <!-- Modal -->
+  <dialog id="taskModal">
+    <form method="dialog" class="task-form" id="taskForm">
+      <h3 id="modalTitle">Nueva tarea</h3>
+      <input type="hidden" id="taskId">
+      <div class="row">
+        <label>Título</label>
+        <input type="text" id="title" required>
+      </div>
+      <div class="row">
+        <label>Descripción</label>
+        <textarea id="desc"></textarea>
+      </div>
+      <div class="row grid">
+        <div>
+          <label>Vencimiento</label>
+          <input type="date" id="due">
+        </div>
+        <div>
+          <label>Prioridad</label>
+          <select id="priority">
+            <option value="1">Alta</option>
+            <option value="2" selected>Media</option>
+            <option value="3">Baja</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <label>Etiquetas (separadas por coma)</label>
+        <input type="text" id="tags">
+      </div>
+      <div class="row">
+        <label>Estado</label>
+        <select id="status">
+          <option value="todo">Por hacer</option>
+          <option value="doing">En progreso</option>
+          <option value="done">Hecho</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn">Guardar</button>
+        <button type="button" onclick="document.querySelector('#taskModal').close()">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    Hecho con ❤️ para tu portfolio
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

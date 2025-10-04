@@ -1,0 +1,253 @@
+/* =========================================================
+   Kanban To-Do — Estilo moderno, colorido y con “vibras alegres”
+   - Dark/Light mode
+   - Colores por columna
+   - Glassmorphism en tarjetas
+   - Hover “bouncy”
+   - Chips multicolor
+   - Fondo con gradiente animado (modo fiesta)
+   Activa el “modo fiesta” agregando .party-on a .app (JS opcional)
+   ========================================================= */
+
+:root{
+  /* Base */
+  --bg: #0f1220;
+  --panel:#151a2f;
+  --muted:#8087a2;
+  --text:#e6e9f5;
+  --accent:#7c5cff;      /* morado */
+  --accent-2:#2fd6c9;    /* turquesa */
+  --danger:#ff6b6b;
+  --ok:#00d084;
+  --card:#0f1529;
+  --border:#232946;
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+
+  /* Vibras por columna */
+  --col-todo:  #ffd166;  /* sol */
+  --col-doing: #60a5fa;  /* cielo */
+  --col-done:  #34d399;  /* menta */
+
+  /* Chips/tag palette (alegre) */
+  --chip-1:#ff99ac;
+  --chip-2:#a78bfa;
+  --chip-3:#6ee7b7;
+  --chip-4:#fcd34d;
+  --chip-5:#60a5fa;
+
+  /* Party gradient */
+  --party-1:#ff9a8b;
+  --party-2:#ff6a88;
+  --party-3:#ff99ac;
+  --party-4:#7c5cff;
+  --party-5:#2fd6c9;
+}
+[data-theme="light"]{
+  --bg:#f7f8fc;--panel:#ffffff;--muted:#7a819a;--text:#0d1224;
+  --accent:#6a52ff;--accent-2:#1fb7ac;--danger:#e84a5f;--ok:#0fbf7f;
+  --card:#ffffff;--border:#e7e9f3;--shadow: 0 10px 24px rgba(14, 17, 34, .08);
+}
+
+/* =================== Reset + layout base =================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif;
+  background:linear-gradient(180deg,var(--bg),#0b0e1a 30%,var(--bg) 100%);
+  color:var(--text);
+}
+.app{display:grid; grid-template-rows:auto 1fr; min-height:100vh; position:relative;}
+
+/* ============= MODO FIESTA (fondo animado, más saturación) ============= */
+.app.party-on::before{
+  content:"";
+  position:fixed; inset:0; z-index:-1;
+  background: radial-gradient(1200px 600px at 10% 10%, var(--party-1), transparent 60%),
+              radial-gradient(1000px 600px at 90% 20%, var(--party-2), transparent 65%),
+              radial-gradient(900px 500px at 50% 90%, var(--party-3), transparent 60%);
+  filter:saturate(1.15) blur(12px);
+  opacity:.35;
+  animation: floatBg 22s ease-in-out infinite alternate;
+}
+@keyframes floatBg{
+  0%   { transform: translate3d(0,0,0) scale(1);   opacity:.30; }
+  50%  { transform: translate3d(0,-12px,0) scale(1.02); opacity:.42; }
+  100% { transform: translate3d(0,8px,0)  scale(1.03); opacity:.35; }
+}
+
+/* =================== Header =================== */
+header{
+  position:sticky; top:0; z-index:10;
+  backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab, var(--bg) 80%, transparent);
+  border-bottom:1px solid var(--border);
+}
+.topbar{display:flex; align-items:center; gap:16px; padding:14px clamp(12px,2vw,24px);} 
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px}
+.logo{
+  width:32px; height:32px; border-radius:9px;
+  background:conic-gradient(from 180deg, var(--accent), var(--accent-2), var(--accent));
+  box-shadow:0 8px 20px color-mix(in oklab, var(--accent) 40%, transparent);
+}
+.search{
+  flex:1; display:flex; align-items:center; gap:10px;
+  background:var(--panel); border:1px solid var(--border);
+  padding:8px 12px; border-radius:14px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+}
+.search input{flex:1; background:transparent; border:none; outline:none; color:var(--text)}
+.pill{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px dashed var(--border); padding:8px 12px; border-radius:999px;
+  font-size:.9rem; color:var(--muted);
+}
+.btn{
+  cursor:pointer; border:none; border-radius:12px; padding:10px 14px; font-weight:600; color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 24px color-mix(in oklab, var(--accent) 28%, transparent);
+  transition: transform .15s ease, box-shadow .2s ease, filter .15s ease;
+}
+.btn:hover{ transform:translateY(-1px) scale(1.02); box-shadow:0 14px 36px color-mix(in oklab, var(--accent) 38%, transparent); filter:saturate(1.05); }
+.ghost{background:transparent; color:var(--text); border:1px solid var(--border)}
+
+/* =================== Layout =================== */
+.layout{display:grid; grid-template-columns:300px 1fr; gap:18px; padding:18px;}
+@media (max-width: 960px){.layout{grid-template-columns:1fr}}
+
+/* =================== Aside =================== */
+aside{
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:18px; padding:16px; box-shadow:var(--shadow);
+}
+.aside-section{display:grid; gap:12px; margin-bottom:16px}
+.aside-title{font-weight:700; font-size:.95rem; color:var(--muted); text-transform:uppercase; letter-spacing:.12em}
+.filters{display:flex; flex-wrap:wrap; gap:8px}
+.chip{
+  border:1px solid var(--border); background:var(--card); color:var(--text);
+  padding:6px 10px; border-radius:999px; font-size:.85rem; cursor:pointer;
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.chip[data-active="true"]{
+  outline:2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  transform:translateY(-1px);
+}
+/* chips con color alegre al pasar */
+.chip:nth-child(1):hover{ box-shadow:0 8px 18px color-mix(in oklab, var(--chip-4) 40%, transparent); border-color: color-mix(in oklab, var(--chip-4) 60%, var(--border)); }
+.chip:nth-child(2):hover{ box-shadow:0 8px 18px color-mix(in oklab, var(--chip-1) 40%, transparent); border-color: color-mix(in oklab, var(--chip-1) 60%, var(--border)); }
+.chip:nth-child(3):hover{ box-shadow:0 8px 18px color-mix(in oklab, var(--chip-2) 40%, transparent); border-color: color-mix(in oklab, var(--chip-2) 60%, var(--border)); }
+.chip:nth-child(4):hover{ box-shadow:0 8px 18px color-mix(in oklab, var(--chip-5) 40%, transparent); border-color: color-mix(in oklab, var(--chip-5) 60%, var(--border)); }
+
+.switch{display:flex; align-items:center; gap:8px}
+.switch input{appearance:none; width:44px; height:26px; border-radius:999px; background:var(--border); position:relative; transition:background .2s ease; cursor:pointer}
+.switch input:checked{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.switch input:before{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:transform .2s ease}
+.switch input:checked:before{transform:translateX(18px)}
+.tips{color:var(--muted); font-size:.95rem; line-height:1.5}
+
+/* =================== Main =================== */
+main{display:grid; grid-template-rows:auto 1fr; gap:14px;}
+.board-header{display:flex; align-items:center; gap:12px; justify-content:space-between}
+.board-header .group{display:flex; gap:10px; align-items:center}
+.board{display:grid; grid-template-columns:repeat(3, minmax(260px,1fr)); gap:16px; height:100%;}
+@media (max-width: 1100px){.board{grid-template-columns:repeat(2, minmax(260px,1fr))}}
+@media (max-width: 720px){.board{grid-template-columns:1fr}}
+
+/* =================== Columnas =================== */
+.column{
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:18px; display:flex; flex-direction:column; max-height:100%; min-height:360px;
+  position:relative; overflow:hidden;
+}
+/* Accent top border por estado */
+.column[data-status="todo"]  { box-shadow: inset 0 3px 0 0 var(--col-todo); }
+.column[data-status="doing"] { box-shadow: inset 0 3px 0 0 var(--col-doing); }
+.column[data-status="done"]  { box-shadow: inset 0 3px 0 0 var(--col-done); }
+
+.column-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px; border-bottom:1px dashed var(--border); color:var(--muted)
+}
+.task-list{flex:1; overflow:auto; padding:12px; display:grid; gap:10px}
+
+/* =================== Tarjetas =================== */
+.task{
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+  border:1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius:14px; padding:12px; display:grid; gap:10px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+  backdrop-filter: blur(6px) saturate(1.02);
+  transition: transform .16s ease, outline .16s ease, box-shadow .2s ease, filter .2s ease;
+}
+.task:hover{
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 16px 34px rgba(0,0,0,.28);
+  filter: saturate(1.06);
+}
+.task.dragging{opacity:.65; transform:rotate(.5deg) scale(.98)}
+.task h4{margin:0; font-size:1rem}
+.meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:.85rem}
+.tag{
+  padding:3px 8px; border-radius:999px; border:1px solid var(--border);
+  background: color-mix(in oklab, var(--panel) 70%, transparent);
+}
+/* Prioridades con fondito happy */
+.prio-1{ background:color-mix(in oklab, var(--danger) 22%, transparent); color:#ffe; }
+.prio-2{ background:color-mix(in oklab, var(--accent) 22%, transparent); color:#f7f3ff; }
+.prio-3{ background:color-mix(in oklab, var(--ok) 24%, transparent); color:#effdf7; }
+
+.task-actions{display:flex; gap:8px}
+.icon-btn{
+  cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted);
+  border-radius:10px; padding:6px 8px; transition: transform .12s ease, color .12s ease, box-shadow .2s ease;
+}
+.icon-btn:hover{color:var(--text); transform: translateY(-1px); box-shadow:0 6px 14px rgba(0,0,0,.18);}
+
+/* Indicador de drop */
+.drop-indicator{
+  height:8px; border-radius:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  opacity:.0; transform:scaleX(.6);
+  transition:opacity .15s ease, transform .15s ease
+}
+.drop-indicator.show{opacity:.6; transform:scaleX(1)}
+
+/* =================== Modal =================== */
+dialog{
+  border:none; border-radius:16px; width:min(560px, 92vw);
+  background:var(--panel); color:var(--text); box-shadow:var(--shadow);
+}
+form.task-form{display:grid; gap:12px; padding:18px}
+.row{display:grid; gap:10px}
+.row.grid{grid-template-columns:1fr 1fr; gap:12px}
+label{font-size:.9rem; color:var(--muted)}
+input[type="text"], input[type="date"], textarea, select{
+  width:100%; background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:12px; padding:10px
+}
+textarea{min-height:90px; resize:vertical}
+.form-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:6px}
+
+/* =================== Utilidades =================== */
+.kbd{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size:.85rem; border:1px solid var(--border); background:var(--card); padding:2px 6px; border-radius:6px
+}
+footer{padding:10px 16px; color:var(--muted); text-align:center}
+.h2{margin:0}
+.h3{margin:0 0 8px}
+
+/* =================== Column header chips (contadores) =================== */
+.column-header .pill{
+  border-color: color-mix(in oklab, var(--border) 70%, transparent);
+  color: color-mix(in oklab, var(--muted) 90%, transparent);
+}
+.column[data-status="todo"]  .column-header .pill{ box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--col-todo) 40%, transparent); }
+.column[data-status="doing"] .column-header .pill{ box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--col-doing) 40%, transparent); }
+.column[data-status="done"]  .column-header .pill{ box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--col-done) 40%, transparent); }
+
+/* =================== Tags con colores variados =================== */
+.meta .tag:nth-child(4n+1){ background: color-mix(in oklab, var(--chip-1) 25%, transparent); }
+.meta .tag:nth-child(4n+2){ background: color-mix(in oklab, var(--chip-2) 25%, transparent); }
+.meta .tag:nth-child(4n+3){ background: color-mix(in oklab, var(--chip-3) 25%, transparent); }
+.meta .tag:nth-child(4n+4){ background: color-mix(in oklab, var(--chip-5) 25%, transparent); }
